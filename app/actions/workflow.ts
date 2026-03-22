@@ -3,7 +3,6 @@
 import type { AxAreaId } from "@/lib/types/workflow";
 
 export type WorkflowPayload = {
-  taskDefinition: string;
   painPoint: string;
   toBe: string;
   axAreas: AxAreaId[];
@@ -20,12 +19,11 @@ function sanitize(s: string, max: number) {
 export async function submitWorkflow(
   payload: WorkflowPayload
 ): Promise<WorkflowSubmitResult> {
-  const taskDefinition = sanitize(payload.taskDefinition, 4000);
   const painPoint = sanitize(payload.painPoint, 4000);
   const toBe = sanitize(payload.toBe, 4000);
   const axAreas = Array.isArray(payload.axAreas) ? payload.axAreas : [];
 
-  if (!taskDefinition || !painPoint || !toBe) {
+  if (!painPoint || !toBe) {
     return { ok: false, error: "필수 항목을 모두 입력해 주세요." };
   }
 
@@ -37,7 +35,6 @@ export async function submitWorkflow(
   }
 
   console.info("[workflow] submitted", {
-    taskDefinition: `${taskDefinition.slice(0, 80)}…`,
     painPoint: `${painPoint.slice(0, 80)}…`,
     toBe: `${toBe.slice(0, 80)}…`,
     axAreas,

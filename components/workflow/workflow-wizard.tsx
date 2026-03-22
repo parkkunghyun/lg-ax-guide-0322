@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import {
   submitWorkflow,
@@ -15,15 +15,6 @@ import { cn } from "@/lib/utils/cn";
 const steps = [
   {
     id: 1,
-    title: "업무 정의",
-    description: "현재 수행 중인 업무를 구체적으로 적어 주세요.",
-    field: "task" as const,
-    label: "어떤 업무를 하고 있나요?",
-    placeholder:
-      "예: 매주 실적 데이터를 엑셀에 집계한 뒤 동일한 형식의 경영 보고 PPT를 만듭니다.",
-  },
-  {
-    id: 2,
     title: "Pain Point",
     description: "어떤 점이 가장 부담이 되나요?",
     field: "pain" as const,
@@ -32,7 +23,7 @@ const steps = [
       "예: 복사 실수 검수에 시간이 많이 들고, 마감 직전 수정 시 전체를 다시 만듭니다.",
   },
   {
-    id: 3,
+    id: 2,
     title: "To-Be (목표 상태)",
     description: "바뀐 뒤의 이상적인 모습을 적어 주세요.",
     field: "tobe" as const,
@@ -41,7 +32,7 @@ const steps = [
       "예: 데이터만 넣으면 템플릿에 맞춰 PPT 초안이 자동 생성되고, 수치 불일치 검증까지 되면 좋겠습니다.",
   },
   {
-    id: 4,
+    id: 3,
     title: "AX 적용 영역",
     description: "해당되는 항목을 모두 선택하세요.",
     field: "areas" as const,
@@ -50,7 +41,6 @@ const steps = [
 
 export function WorkflowWizard() {
   const [step, setStep] = useState(1);
-  const [taskDefinition, setTaskDefinition] = useState("");
   const [painPoint, setPainPoint] = useState("");
   const [toBe, setToBe] = useState("");
   const [areas, setAreas] = useState<Partial<Record<AxAreaId, boolean>>>({});
@@ -60,23 +50,15 @@ export function WorkflowWizard() {
   const current = steps[step - 1];
   const isLast = step === steps.length;
 
-  const stepSummaries = useMemo(
-    () => steps.map((s) => ({ id: s.id, title: s.title })),
-    []
-  );
-
   const textValue =
-    current.field === "task"
-      ? taskDefinition
-      : current.field === "pain"
-        ? painPoint
-        : current.field === "tobe"
-          ? toBe
-          : "";
+    current.field === "pain"
+      ? painPoint
+      : current.field === "tobe"
+        ? toBe
+        : "";
 
   const setTextValue = (v: string) => {
-    if (current.field === "task") setTaskDefinition(v);
-    else if (current.field === "pain") setPainPoint(v);
+    if (current.field === "pain") setPainPoint(v);
     else if (current.field === "tobe") setToBe(v);
   };
 
@@ -97,7 +79,6 @@ export function WorkflowWizard() {
     setResult(null);
     startTransition(async () => {
       const res = await submitWorkflow({
-        taskDefinition,
         painPoint,
         toBe,
         axAreas: selectedAreaIds,
@@ -108,34 +89,6 @@ export function WorkflowWizard() {
 
   return (
     <div className="space-y-8">
-      <ol className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-6 dark:border-slate-800">
-        {stepSummaries.map((s, i) => (
-          <li key={s.id} className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setStep(s.id);
-                setResult(null);
-              }}
-              className={cn(
-                "flex items-center gap-2 rounded-full px-2 py-1 text-sm transition-colors",
-                step === s.id
-                  ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
-                  : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
-              )}
-            >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-xs font-semibold dark:bg-slate-900/20">
-                {s.id}
-              </span>
-              <span className="hidden pr-1 font-medium sm:inline">{s.title}</span>
-            </button>
-            {i < stepSummaries.length - 1 && (
-              <span className="text-slate-300 dark:text-slate-600">/</span>
-            )}
-          </li>
-        ))}
-      </ol>
-
       <div className="min-h-[320px]">
         {current.field !== "areas" ? (
           <section className="space-y-4" aria-labelledby="wizard-step-title">
@@ -144,7 +97,7 @@ export function WorkflowWizard() {
                 id="wizard-step-title"
                 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50"
               >
-                Step {current.id}. {current.title}
+                {current.title}
               </h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                 {current.description}
@@ -168,7 +121,7 @@ export function WorkflowWizard() {
                 id="wizard-step-title"
                 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50"
               >
-                Step {current.id}. {current.title}
+                {current.title}
               </h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                 {current.description}
